@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A vörös köpenyes kalandor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="images/Anna.png" alt="Anna" class="mini-portrait" />
+        <div>
+          <h1>A vörös köpenyes kalandor</h1>
+          <p class="subtitle">Valós idejű RPG • Anna</p>
+        </div>
+      </div>
+      <div class="hud-stats">
+        <div class="pill">Szint: <strong id="rank-display">Bronz</strong></div>
+        <div class="pill">Arany: <strong id="gold-display">0</strong></div>
+        <div class="pill">Küldetések: <strong id="quests-display">0</strong></div>
+        <button id="btn-gear" class="btn btn-secondary">Felszerelés</button>
+        <button id="btn-menu" class="btn btn-ghost hidden">Vissza a térképre</button>
+      </div>
+    </header>
+
+    <div class="stage-viewport">
+      <div id="scene-transition" class="scene-transition transition-black" aria-hidden="true"></div>
+
+      <main id="map-screen" class="screen active">
+        <section class="hero-banner">
+          <img src="images/Anna.png" alt="Anna portré" class="hero-portrait" />
+          <div class="hero-info">
+            <h2>Anna, a vörös köpenyes kalandor</h2>
+            <p>
+              Válassz területet a térképen. <strong>Everburg</strong> városában tudsz küldetéseket felvenni és leadni,
+              a vadonban pedig 10 másodperces portyák során többször is csatázhatsz.
+            </p>
+            <div class="base-stats">
+              <span>Kalandor szint: <strong id="banner-rank">Bronz</strong></span>
+              <span>HP: <strong id="banner-hp">100</strong></span>
+              <span>Alap sebzés: <strong id="banner-atk">10</strong></span>
+              <span>Támadási sebesség: <strong>1.0s</strong></span>
+            </div>
+            <div class="rank-row">
+              <button id="btn-promote" class="btn btn-primary">Szintlépés: Ezüst (100 arany, 1 küldetés)</button>
+              <span id="promote-hint" class="rank-hint">Bronz felett minden szint +10 sebzés és +50 max HP.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="quest-tracker-strip">
+          <div class="tracker-title">Aktív küldetések</div>
+          <div id="active-quests-strip" class="tracker-chips"></div>
+        </section>
+
+        <h3 class="section-title">Térkép • Területek</h3>
+        <div id="region-grid" class="region-grid"></div>
+      </main>
+
+      <main id="town-screen" class="screen">
+        <section class="town-banner">
+          <div class="town-overlay">
+            <div class="town-header-row">
+              <div>
+                <h2>Everburg városa</h2>
+                <p>Küldetéstábla, felszerelés és felkészülés a következő portyára.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="town-columns">
+          <section class="town-panel">
+            <h3>Elérhető küldetések</h3>
+            <div id="available-quests" class="quest-board-list"></div>
+          </section>
+          <section class="town-panel">
+            <h3>Folyamatban / Leadható</h3>
+            <div id="tracked-quests" class="quest-board-list"></div>
+          </section>
+        </div>
+      </main>
+
+      <main id="expedition-screen" class="screen">
+        <section id="expedition-stage" class="expedition-stage">
+          <div class="expedition-top">
+            <div>
+              <div class="exp-kicker">Területi portya</div>
+              <h2 id="exp-region-name">Tűlevelű erdő</h2>
+              <p id="exp-region-desc"></p>
+            </div>
+          </div>
+
+          <div class="exp-party">
+            <div class="party-member">
+              <img src="images/Anna.png" alt="Anna" class="party-portrait" />
+              <div class="party-name">Anna</div>
+              <div class="party-hp" id="exp-player-hp">100 / 100 HP</div>
+            </div>
+          </div>
+
+          <div class="exp-progress-wrap">
+            <div class="exp-bar">
+              <div id="exp-progress-bar" class="exp-bar-fill"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <main id="battle-screen" class="screen">
+        <section id="battle-backdrop" class="battle-backdrop">
+          <div class="arena">
+            <div class="combatant player-card">
+              <div class="combatant-stage">
+                <div class="combatant-name-row">
+                  <span class="name">Anna</span>
+                </div>
+                <div class="portrait-frame">
+                  <img src="images/Anna.png" alt="Anna" class="combat-portrait" />
+                  <div class="auto-sword-icon" id="player-sword-icon" title="Anna automatikus alaptámadása (1.0s)">
+                    <span class="sword-glyph" aria-hidden="true">⚔️</span>
+                    <span class="sword-sweep" id="player-sword-sweep"></span>
+                  </div>
+                </div>
+                <div class="combatant-meta">
+                  <div class="bar-wrap">
+                    <div class="bar hp-bar">
+                      <div id="player-hp-bar" class="bar-fill hp"></div>
+                      <span id="player-hp-text" class="bar-center-text">100 / 100</span>
+                    </div>
+                  </div>
+                  <div class="bar-wrap thin">
+                    <div class="bar">
+                      <div id="player-cast-bar" class="bar-fill cast"></div>
+                    </div>
+                    <div id="player-cast-text" class="cast-caption"></div>
+                  </div>
+                  <div id="player-buffs" class="buffs"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="vs-box">
+              <div class="vs-badge">VS</div>
+            </div>
+
+            <div id="enemy-roster" class="enemy-roster"></div>
+          </div>
+
+          <section class="skills-panel">
+            <div class="skills-header">
+              <span>Skillek (1, 2, 3 vagy katt) • Célpontváltás: Tab / katt</span>
+              <span id="battle-status" class="status-text">Harc folyamatban...</span>
+            </div>
+            <div class="skills-grid">
+              <button class="skill-btn" data-skill="0" id="skill-0">
+                <div class="skill-top">
+                  <span class="skill-key">[1]</span>
+                  <span class="skill-cd" id="cd-0">KÉSZ</span>
+                </div>
+                <div class="skill-name">Hátbaszúrás</div>
+                <div class="skill-desc">Instant • 150% sebzés • 5s CD</div>
+                <div class="cd-sweep" id="cd-sweep-0"></div>
+              </button>
+
+              <button class="skill-btn" data-skill="1" id="skill-1">
+                <div class="skill-top">
+                  <span class="skill-key">[2]</span>
+                  <span class="skill-cd" id="cd-1">KÉSZ</span>
+                </div>
+                <div class="skill-name">Tűzgolyó</div>
+                <div class="skill-desc">1s kaszt • 300% sebzés • 10s CD</div>
+                <div class="cd-sweep" id="cd-sweep-1"></div>
+              </button>
+
+              <button class="skill-btn" data-skill="2" id="skill-2">
+                <div class="skill-top">
+                  <span class="skill-key">[3]</span>
+                  <span class="skill-cd" id="cd-2">KÉSZ</span>
+                </div>
+                <div class="skill-name">Rúgás</div>
+                <div class="skill-desc">Instant • 100% sebzés • 1s kábítás • 5s CD</div>
+                <div class="cd-sweep" id="cd-sweep-2"></div>
+              </button>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div id="result-modal" class="modal hidden">
+      <div class="modal-card">
+        <h2 id="result-title">Portya vége!</h2>
+        <p id="result-desc"></p>
+        <div id="result-loot" class="loot-box hidden"></div>
+        <div class="modal-actions">
+          <button id="btn-back-quests" class="btn btn-primary">Vissza a térképre</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="gear-modal" class="modal hidden">
+      <div class="modal-card gear-modal-card">
+        <div class="gear-header">
+          <div>
+            <h2>Felszerelés</h2>
+            <p class="gear-sub">Használd a tárgyakat, vagy válts eladás módra.</p>
+          </div>
+          <div class="gear-controls">
+            <button id="btn-sell-mode" class="btn btn-secondary">Eladás mód: KI</button>
+            <button id="btn-close-gear" class="btn btn-ghost">Bezár</button>
+          </div>
+        </div>
+
+        <div class="gear-summary" id="gear-summary"></div>
+
+        <div class="equipped-grid">
+          <div class="equip-slot" data-slot="weapon">
+            <div class="slot-label">⚔️ Fegyver</div>
+            <div class="slot-item" id="equipped-weapon">Üres</div>
+          </div>
+          <div class="equip-slot" data-slot="armor">
+            <div class="slot-label">🛡️ Páncél</div>
+            <div class="slot-item" id="equipped-armor">Üres</div>
+          </div>
+          <div class="equip-slot" data-slot="jewelry">
+            <div class="slot-label">💍 Ékszer</div>
+            <div class="slot-item" id="equipped-jewelry">Üres</div>
+          </div>
+        </div>
+
+        <h3 class="section-title" style="margin-top:18px;">Táska</h3>
+        <div id="inventory-list" class="inventory-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
